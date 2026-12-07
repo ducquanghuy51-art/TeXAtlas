@@ -82,7 +82,7 @@ export function Sidebar({
       )}
 
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-40 w-[290px] shrink-0 bg-white dark:bg-[#0E131D] border-r border-neutral-200 dark:border-neutral-800 flex flex-col transition-transform duration-150 ease-out ${
+        className={`fixed lg:static inset-y-0 left-0 z-40 w-[290px] lg:h-full shrink-0 bg-white dark:bg-[#0E131D] border-r border-neutral-200 dark:border-neutral-800 flex flex-col transition-transform duration-150 ease-out ${
           isOpenMobile ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
         aria-label="Danh mục thư viện và nhóm lệnh LaTeX"

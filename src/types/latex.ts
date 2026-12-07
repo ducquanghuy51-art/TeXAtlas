@@ -31,6 +31,7 @@ export interface LatexCommand {
     parameters: SyntaxParameter[];
   };
   exampleCode: string;
+  previewLatex?: string;
   exampleCaption?: string;
 }
 
@@ -56,4 +57,6 @@ export interface LatexLibrary {
   description: string;
   macros: Record<string, string>;
   majorGroups: LatexMajorGroup[];
+  commandCount?: number;
+  groupCount?: number;
 }

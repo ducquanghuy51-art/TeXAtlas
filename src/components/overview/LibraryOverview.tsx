@@ -1,11 +1,22 @@
 import { ChevronRight } from 'lucide-react';
-import type { LatexLibrary } from '../../types/latex';
+import type { LatexCommand, LatexLibrary } from '../../types/latex';
 import {
   countLibraryCommands,
   countLibraryGroups,
   countMajorGroupCommands,
 } from '../../data/libraries';
-import { MathRenderer } from '../ui/MathRenderer';
+import { LatexCodeBlock } from '../ui/LatexCodeBlock';
+import { LatexLiveRenderer } from '../ui/LatexLiveRenderer';
+
+function pickFeaturedCommand(library: LatexLibrary): LatexCommand | undefined {
+  const userGroups = library.majorGroups[0]?.groups ?? [];
+  const coreGroups = userGroups.filter((g) => !/^1\./.test(g.name));
+  for (const grp of [...coreGroups, ...userGroups]) {
+    const found = grp.commands.find((cmd) => cmd.exampleCode.trim().length > 0);
+    if (found) return found;
+  }
+  return undefined;
+}
 
 interface LibraryOverviewProps {
   libraries: LatexLibrary[];
@@ -22,8 +33,7 @@ export function LibraryOverview({
 }: LibraryOverviewProps) {
   const activeGroupCount = countLibraryGroups(activeLibrary);
   const activeCommandCount = countLibraryCommands(activeLibrary);
-  const firstSampleLatex =
-    activeLibrary.majorGroups[0]?.groups[0]?.commands[0]?.exampleCode ?? '';
+  const featuredCommand = pickFeaturedCommand(activeLibrary);
 
   return (
     <div className="max-w-4xl mx-auto px-6 sm:px-10 py-12 sm:py-16 space-y-12">
@@ -130,18 +140,33 @@ export function LibraryOverview({
       </section>
 
       {/* Active Library Sample Preview */}
-      {firstSampleLatex && (
+      {featuredCommand && (
         <section className="space-y-3 pt-2 border-t border-neutral-200/80 dark:border-neutral-800">
           <div className="pt-6 space-y-1">
             <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-              Công thức tiêu biểu của thư viện
+              Lệnh tiêu biểu của thư viện:{' '}
+              <span className="font-mono text-blue-600 dark:text-blue-400">
+                {featuredCommand.name}
+              </span>
             </h2>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              Kết quả render thử nghiệm từ bộ macro của{' '}
-              <span className="font-mono">{activeLibrary.packageTag}</span>.
+              {featuredCommand.summary || (
+                <>
+                  Kết quả biên dịch trực tiếp bằng TeX Live với gói{' '}
+                  <span className="font-mono">{activeLibrary.packageTag}</span>.
+                </>
+              )}
             </p>
           </div>
-          <MathRenderer latex={firstSampleLatex} macros={activeLibrary.macros} />
+          <LatexCodeBlock code={featuredCommand.exampleCode} label="LaTeX Example" />
+          <LatexLiveRenderer
+            key={`${activeLibrary.id}::${featuredCommand.id}`}
+            packageId={activeLibrary.id}
+            code={featuredCommand.exampleCode}
+            immediate={true}
+            fallbackLatex={featuredCommand.previewLatex}
+            macros={activeLibrary.macros}
+          />
         </section>
       )}
 

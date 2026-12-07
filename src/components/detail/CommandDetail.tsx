@@ -7,7 +7,7 @@ import type {
   LatexMajorGroup,
 } from '../../types/latex';
 import { LatexCodeBlock } from '../ui/LatexCodeBlock';
-import { MathRenderer } from '../ui/MathRenderer';
+import { LatexLiveRenderer } from '../ui/LatexLiveRenderer';
 
 interface CommandDetailProps {
   library: LatexLibrary;
@@ -273,12 +273,29 @@ export function CommandDetail({
             05. Kết quả hiển thị
           </h2>
           <p className="text-xs text-neutral-500 dark:text-neutral-400">
-            Công thức toán học được biên dịch trực tiếp bằng macro của{' '}
-            <span className="font-mono">{library.packageTag}</span>.
+            {majorGroup?.scope === 'internal' ? (
+              <>
+                Ký hiệu hàm nội bộ trong{' '}
+                <span className="font-mono">{library.packageTag}</span>.
+              </>
+            ) : (
+              <>
+                Kết quả biên dịch trực tiếp bằng TeX Live với gói{' '}
+                <span className="font-mono">{library.packageTag}</span>.
+              </>
+            )}
           </p>
         </div>
 
-        <MathRenderer latex={liveLatex} macros={library.macros} />
+        <LatexLiveRenderer
+          key={command.id}
+          packageId={library.id}
+          code={liveLatex}
+          isInternal={majorGroup?.scope === 'internal'}
+          immediate={!isEditingExample}
+          fallbackLatex={command.previewLatex}
+          macros={library.macros}
+        />
 
         {command.exampleCaption && !isModified && (
           <p className="text-xs text-neutral-500 dark:text-neutral-400">

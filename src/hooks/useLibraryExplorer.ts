@@ -1,17 +1,21 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   DEFAULT_LIBRARY_ID,
   findGroupLocationInLibrary,
   getLibraryById,
+  getLoadedLibraryById,
+  loadLibraryById,
   resolveCommandInLibrary,
 } from '../data/libraries';
+import type { LatexLibrary } from '../types/latex';
 
 /**
  * Encapsulates multi-library navigation, closed-by-default 2-tier group toggles,
- * command selection, and live search filtering.
+ * command selection, lazy library loading, and live search filtering.
  */
 export function useLibraryExplorer() {
   const [activeLibraryId, setActiveLibraryId] = useState<string>(DEFAULT_LIBRARY_ID);
+  const [loadedLibraries, setLoadedLibraries] = useState<Record<string, LatexLibrary>>({});
   // Both major groups and sub-groups always start closed
   const [expandedMajorGroupIds, setExpandedMajorGroupIds] = useState<Set<string>>(
     () => new Set()
@@ -22,9 +26,22 @@ export function useLibraryExplorer() {
   const [selectedCommandId, setSelectedCommandId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
+  useEffect(() => {
+    let cancelled = false;
+    if (getLoadedLibraryById(activeLibraryId)) return;
+    loadLibraryById(activeLibraryId).then((lib) => {
+      if (!cancelled) {
+        setLoadedLibraries((prev) => ({ ...prev, [lib.id]: lib }));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeLibraryId]);
+
   const activeLibrary = useMemo(
-    () => getLibraryById(activeLibraryId),
-    [activeLibraryId]
+    () => loadedLibraries[activeLibraryId] ?? getLibraryById(activeLibraryId),
+    [loadedLibraries, activeLibraryId]
   );
 
   const resolvedLocation = useMemo(

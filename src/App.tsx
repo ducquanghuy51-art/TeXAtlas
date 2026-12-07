@@ -29,7 +29,7 @@ export default function App() {
   } = useLibraryExplorer();
 
   return (
-    <div className="min-h-screen flex bg-[#FAFAFA] dark:bg-[#0B0F17] text-[#111827] dark:text-[#F3F4F6]">
+    <div className="h-screen overflow-hidden flex bg-[#FAFAFA] dark:bg-[#0B0F17] text-[#111827] dark:text-[#F3F4F6]">
       <Sidebar
         libraries={LATEX_LIBRARIES}
         activeLibrary={activeLibrary}
@@ -47,7 +47,7 @@ export default function App() {
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0">
         <TopBar
           library={activeLibrary}
           majorGroup={selectedMajorGroup}
